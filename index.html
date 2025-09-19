@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Calculator</title>
+    <style>
+      /* Basic Reset & Body Styles */
+      body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+          margin: 0;
+          background: linear-gradient to right top, #a18cd1, #fbc2eb); /* Soft gradient background */
+          background-size: cover;
+          color: #333;
+      }
+
+      /* Calculator Container */
+      .calculator {
+          background-color: #ffffff;
+          border-radius: 20px;
+          box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+          padding: 25px;
+          width: 320px;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 15px;
+          animation: fadeIn 0.5s ease-out;
+      }
+
+      @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(-20px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Display Screen */
+      .display {
+          grid-column: span 4;
+          background-color: #2c3e50; /* Dark background for display */
+          color: #ecf0f1; /* Light text color */
+          font-size: 2.8em;
+          padding: 20px 15px;
+          border-radius: 12px;
+          text-align: right;
+          margin-bottom: 15px;
+          overflow: hidden; /* Prevent text overflow */
+          white-space: nowrap; /* Keep text on single line */
+          text-overflow: ellipsis; /* Add ellipsis for overflow */
+          box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Buttons */
+      .btn {
+          background-color: #f0f0f0;
+          border: none;
+          border-radius: 12px;
+          padding: 20px;
+          font-size: 1.6em;
+          cursor: pointer;
+          transition: all 0.2s ease-in-out;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+          color: #333;
+      }
+
+      .btn:hover {
+          background-color: #e0e0e0;
+          box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+          transform: translateY(-2px);
+      }
+
+      .btn:active {
+          background-color: #d0d0d0;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          transform: translateY(0);
+      }
+
+      /* Operator Buttons */
+      .btn.operator {
+          background-color: #7f8c8d; /* Muted grey for operators */
+          color: #ffffff;
+      }
+
+      .btn.operator:hover {
+          background-color: #95a5a6;
+      }
+
+      /* Equals Button */
+      .btn.equals {
+          background-color: #27ae60; /* Green for equals */
+          color: #ffffff;
+          grid-column: span 2; /* Make it wider */
+      }
+
+      .btn.equals:hover {
+          background-color: #2ecc71;
+      }
+
+      /* Clear Button */
+      .btn.clear {
+          background-color: #e74c3c; /* Red for clear */
+          color: #ffffff;
+          grid-column: span 2; /* Make it wider */
+      }
+
+      .btn.clear:hover {
+          background-color: #c0392b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="calculator">
+      <div class="display" id="display">0</div>
+
+      <button class="btn clear" onclick="clearDisplay()">AC</button>
+      <button class="btn operator" onclick="appendInput('/')">/</button>
+      <button class="btn operator" onclick="appendInput('*')">*</button>
+
+      <button class="btn" onclick="appendInput('7')">7</button>
+      <button class="btn" onclick="appendInput('8')">8</button>
+      <button class="btn" onclick="appendInput('9')">9</button>
+      <button class="btn operator" onclick="appendInput('-')">-</button>
+
+      <button class="btn" onclick="appendInput('4')">4</button>
+      <button class="btn" onclick="appendInput('5')">5</button>
+      <button class="btn" onclick="appendInput('6')">6</button>
+      <button class="btn operator" onclick="appendInput('+')">+</button>
+
+      <button class="btn" onclick="appendInput('1')">1</button>
+      <button class="btn" onclick="appendInput('2')">2</button>
+      <button class="btn" onclick="appendInput('3')">3</button>
+      <button class="btn" onclick="appendInput('.')">.</button>
+
+      <button class="btn" onclick="appendInput('0')">0</button>
+      <button class="btn equals" onclick="calculateResult()">=</button>
+    </div>
+
+    <script>
+      const display = document.getElementById("display");
+      let currentInput = "";
+      let operator = "";
+      let previousInput = "";
+      let resultDisplayed = false;
+
+      function appendInput(value) {
+        if (resultDisplayed && !isOperator(value)) {
+          currentInput = "";
+          resultDisplayed = false;
+        }
+        if (display.textContent === "0" && value !== ".") {
+          display.textContent = value;
+          currentInput = value;
+        } else if (display.textContent.length < 15) {
+          // Limit display length
+          if (isOperator(value) && isOperator(currentInput.slice(-1))) {
+            // Replace last operator if a new one is pressed
+            currentInput = currentInput.slice(0, -1) + value;
+          } else if (value === "." && currentInput.includes(".")) {
+            // Do nothing if decimal already exists
+            return;
+          } else {
+            currentInput += value;
+          }
+          display.textContent = currentInput;
+        }
+      }
+
+      function isOperator(char) {
+        return ["+", "-", "*", "/"].includes(char);
+      }
+
+      function clearDisplay() {
+        currentInput = "";
+        operator = "";
+        previousInput = "";
+        display.textContent = "0";
+        resultDisplayed = false;
+      }
+
+      function calculateResult() {
+        if (currentInput === "" || isOperator(currentInput.slice(-1))) {
+          return; // Don't calculate if input is empty or ends with an operator
+        }
+        try {
+          // Use a safer eval or a dedicated math parser for production.
+          // For this simple example, eval is used.
+          let result = eval(currentInput);
+          if (result === Infinity || result === -Infinity || isNaN(result)) {
+            display.textContent = "Error";
+          } else {
+            display.textContent = parseFloat(result.toFixed(10)); // Limit decimal places for display
+            currentInput = display.textContent; // Set currentInput to the result for further calculations
+          }
+        } catch (error) {
+          display.textContent = "Error";
+        }
+        resultDisplayed = true;
+      }
+
+      // Optional: Keyboard support
+      document.addEventListener("keydown", (event) => {
+        const key = event.key;
+        if ((key >= "0" && key <= "9") || key === ".") {
+          appendInput(key);
+        } else if (["+", "-", "*", "/"].includes(key)) {
+          appendInput(key);
+        } else if (key === "Enter" || key === "=") {
+          event.preventDefault(); // Prevent default action (e.g., form submission)
+          calculateResult();
+        } else if (key === "Escape" || key === "c" || key === "C") {
+          clearDisplay();
+        } else if (key === "Backspace") {
+          if (!resultDisplayed) {
+            currentInput = currentInput.slice(0, -1);
+            display.textContent = currentInput === "" ? "0" : currentInput;
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
